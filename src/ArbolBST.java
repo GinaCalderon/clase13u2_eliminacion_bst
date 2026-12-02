@@ -1,11 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Plantilla base para la práctica de Eliminación en BST y Balanceo (Sesión 13).
- * Los métodos insertar(), buscar() y recorridoInorden() ya vienen listos desde la Sesión 12.
- * Completa los bloques TODO 1, TODO 2 y TODO 3.
- */
 public class ArbolBST {
     private NodoBST raiz;
 
@@ -51,15 +46,21 @@ public class ArbolBST {
 
     /**
      * TODO 1: Implementar encontrarMinimo(NodoBST nodo).
-     * Debe descender por actual.izquierdo mientras no sea null y retornar actual.dato.
      */
+
     public int encontrarMinimo(NodoBST nodo) {
-        // Completa aquí el recorrido hacia el extremo izquierdo del subárbol
-        return nodo.dato;
+        NodoBST actual = nodo;
+
+        while (actual.izquierdo != null) {
+            actual = actual.izquierdo;
+        }
+
+        return actual.dato;
     }
 
     /**
-     * TODO 2: Completar eliminar(int valor) y eliminarRecursivo(NodoBST actual, int valor).
+     * TODO 2: Completar eliminar(int valor) y eliminarRecursivo(NodoBST actual, int
+     * valor).
      */
     public void eliminar(int valor) {
         raiz = eliminarRecursivo(raiz, valor);
@@ -70,12 +71,40 @@ public class ArbolBST {
             return null;
         }
 
-        // TODO 2A: Si valor < actual.dato bajar por actual.izquierdo; si valor > actual.dato bajar por actual.derecho.
-        // TODO 2B: Cuando valor == actual.dato resolver los 3 casos:
-        //   - Caso 1 (Hoja): izquierdo == null && derecho == null -> return null;
-        //   - Caso 2 (Un hijo): retornar el hijo existente (derecho o izquierdo);
-        //   - Caso 3 (Dos hijos): buscar sucesor = encontrarMinimo(actual.derecho),
-        //     copiar actual.dato = sucesor y eliminar el duplicado en actual.derecho.
+        // TODO 2A: Si valor < actual.dato bajar por actual.izquierdo; si valor >
+        // actual.dato bajar por actual.derecho.
+        if (valor < actual.dato) {
+            actual.izquierdo = eliminarRecursivo(actual.izquierdo, valor);
+        } else if (valor > actual.dato) {
+            actual.derecho = eliminarRecursivo(actual.derecho, valor);
+        } else {
+
+            // TODO 2B: Cuando valor == actual.dato resolver los 3 casos:
+            // - Caso 1 (Hoja): izquierdo == null && derecho == null -> return null;
+            // - Caso 2 (Un hijo): retornar el hijo existente (derecho o izquierdo);
+            // - Caso 3 (Dos hijos): buscar sucesor = encontrarMinimo(actual.derecho),
+            // copiar actual.dato = sucesor y eliminar el duplicado en actual.derecho.
+
+            // Caso 1: Hoja
+            if (actual.izquierdo == null && actual.derecho == null) {
+                return null;
+            }
+
+            // Caso 2: Un solo hijo
+            if (actual.izquierdo == null) {
+                return actual.derecho;
+            }
+
+            if (actual.derecho == null) {
+                return actual.izquierdo;
+            }
+
+            // Caso 3: Dos hijos
+            int sucesor = encontrarMinimo(actual.derecho);
+            actual.dato = sucesor;
+            actual.derecho = eliminarRecursivo(actual.derecho, sucesor);
+        }
+
         return actual;
     }
 
@@ -106,13 +135,19 @@ public class ArbolBST {
     }
 
     /**
-     * TODO 3: Implementar calcularFactorEquilibrio(NodoBST nodo) y estaBalanceado().
+     * TODO 3: Implementar calcularFactorEquilibrio(NodoBST nodo) y
+     * estaBalanceado().
      * Factor de equilibrio = altura(izquierdo) - altura(derecho).
-     * Un árbol está balanceado si en todo nodo |factor| <= 1 y ambos subárboles también lo están.
+     * Un árbol está balanceado si en todo nodo |factor| <= 1 y ambos subárboles
+     * también lo están.
      */
     public int calcularFactorEquilibrio(NodoBST nodo) {
-        // Completa aquí el cálculo de altura(izquierdo) - altura(derecho)
-        return 0;
+        if (nodo == null) {
+            return 0;
+        }
+
+        return calcularAlturaRecursivo(nodo.izquierdo)
+                - calcularAlturaRecursivo(nodo.derecho);
     }
 
     public boolean estaBalanceado() {
@@ -120,7 +155,14 @@ public class ArbolBST {
     }
 
     private boolean estaBalanceadoRecursivo(NodoBST nodo) {
-        // Completa aquí la verificación recursiva de equilibrio
-        return false;
+        if (nodo == null) {
+            return true;
+        }
+
+        int factor = calcularFactorEquilibrio(nodo);
+
+        return Math.abs(factor) <= 1
+                && estaBalanceadoRecursivo(nodo.izquierdo)
+                && estaBalanceadoRecursivo(nodo.derecho);
     }
 }
